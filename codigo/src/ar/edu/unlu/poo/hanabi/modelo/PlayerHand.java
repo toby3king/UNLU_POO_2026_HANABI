@@ -1,5 +1,7 @@
 package hanabi.model;
 
+import java.util.List;
+
 public class PlayerHand extends CardCollection {
     private static final int MAX_CARDS = 5;
 
@@ -13,7 +15,11 @@ public class PlayerHand extends CardCollection {
     }
 
     /** Extrae una carta de la mano por índice. */
-    public Card takeCard(int index) {
-        return super.takeCard(index);
+    public boolean takeCard(Card card) {
+        return super.takeCard(card);
+    }
+
+    public List<Card> getHand(){
+        return getCards();
     }
 }

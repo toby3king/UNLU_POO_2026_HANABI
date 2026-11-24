@@ -14,6 +14,18 @@ public class TurnAndPlayerManager {
     }
 
     public Player playerInTurn() {
+        if (playerInTurn==null && isAllPlayerConnected())
+        {
+            for (Player p: players)
+            {
+                if (playerInTurn==null)
+                playerInTurn=p;
+                else if (playerInTurn.getAge()<p.getAge()) {
+                    playerInTurn=p;
+                }
+
+            }
+        }
         return playerInTurn;
     }
 
@@ -30,11 +42,11 @@ public class TurnAndPlayerManager {
         return players.size() == maxPlayers;
     }
 
-    public List<IPlayer> getPlayers() {
+    public List<Player> getPlayers() {
         return new ArrayList<>(players);
     }
 
-    public boolean isCurrentPlayer(IPlayer candidate) {
+    public boolean isCurrentPlayer(Player candidate) {
         return playerInTurn != null && playerInTurn.equals(candidate);
     }
 

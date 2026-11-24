@@ -13,13 +13,13 @@ public class FwCastleCardStack extends CardCollection {
     }
 
     public boolean isPlayable(Card card) {
-        if (card == null || card.getFwColor() != fwColor) return false;
-        return card.getFwLevel() == size() + 1;
+        if (card == null || card.getFwColor() != fwColor || isFull()) return false;
+        return true;
     }
 
     /** Añade la carta si respeta el orden del fuego artificial. */
     public boolean playCard(Card card) {
-        if (!isPlayable(card) || isFull()) return false;
+        if (!isPlayable(card)) return false;
         return putCard(card);
     }
 

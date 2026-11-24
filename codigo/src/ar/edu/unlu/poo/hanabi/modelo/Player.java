@@ -1,5 +1,6 @@
 package hanabi.model;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Player implements IPlayer {
@@ -21,8 +22,8 @@ public class Player implements IPlayer {
         return hand.putCard(card);
     }
 
-    public Card removeCard(int index) {
-        return hand.takeCard(index);
+    public boolean removeCard(Card card) {
+        return hand.takeCard(card);
     }
 
     /** Comprueba igualdad por valor según Card.equals(). */
@@ -38,8 +39,8 @@ public class Player implements IPlayer {
         return hand.size();
     }
 
-    public PlayerHand getHand() {
-        return hand;
+    public List<Card> getHand() {
+        return hand.getHand();
     }
 
     @Override

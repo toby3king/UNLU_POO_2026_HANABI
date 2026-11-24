@@ -17,8 +17,16 @@ public abstract class CardCollection {
         this.cards = new ArrayList<>(Objects.requireNonNull(cardList, "cardList"));
     }
 
+    protected boolean takeCard(Card card){return cards.remove(card);}
     protected Card takeCard(int index) {
         return cards.remove(index);
+    }
+    protected Card takeCard() {
+        return cards.remove(size()-1);
+    }
+
+    protected List<Card> getCards() {
+        return cards;
     }
 
     protected void shuffle() {
