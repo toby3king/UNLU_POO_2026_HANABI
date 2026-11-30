@@ -1,19 +1,19 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+
 
 public class Player implements IPlayer {
-    private static final AtomicInteger NEXT_ID = new AtomicInteger(1);
+    private static  int ID =1;
 
     private final int playerId;
     private final PlayerHand hand;
     private final String name;
     private final int age;
 
-    public Player(int age, String name) {
-        this.playerId = NEXT_ID.getAndIncrement();
-        this.hand = new PlayerHand();
+    public Player(int age, String name, int maxHandSize) {
+        this.playerId = ID++;
+        this.hand = new PlayerHand(maxHandSize);
         this.name = name;
         this.age = age;
     }
@@ -26,7 +26,19 @@ public class Player implements IPlayer {
         return hand.takeCard(card);
     }
 
-    /** Comprueba igualdad por valor según Card.equals(). */
+    public Card removeCardAt(int index) {
+        return hand.takeCardAt(index);
+    }
+
+    public Card getCardAt(int index) {
+        if (index < 0 || index >= hand.size()) return null;
+        return hand.viewCard(index);
+    }
+
+    public boolean moveCard(int fromIndex, int toIndex) {
+        return hand.moveCard(fromIndex, toIndex);
+    }
+
     public boolean inHand(ICard card) {
         if (!(card instanceof Card concreteCard)) return false;
         for (int i = 0; i < hand.size(); i++) {
@@ -48,6 +60,7 @@ public class Player implements IPlayer {
         return name;
     }
 
+    @Override
     public int getId() {
         return playerId;
     }
@@ -60,8 +73,8 @@ public class Player implements IPlayer {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof Player other)) return false;
-        return playerId == other.playerId;
+        if (!(obj instanceof IPlayer other)) return false;
+        return playerId == other.getId();
     }
 
     @Override

@@ -1,4 +1,6 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
+
+import java.util.List;
 
 public class DiscardStack extends CardCollection {
     public DiscardStack() {
@@ -9,8 +11,13 @@ public class DiscardStack extends CardCollection {
         if (isEmpty()) return null;
         return viewCard(cards.size() - 1);
     }
-    public void discard(Card card){
+
+    public void discard(Card card) {
         putCard(card);
+    }
+
+    public List<Card> getDiscardedCards() {
+        return getCards();
     }
 
     @Override

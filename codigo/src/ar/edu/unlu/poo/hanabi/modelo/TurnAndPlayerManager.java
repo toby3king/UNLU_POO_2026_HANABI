@@ -1,6 +1,7 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class TurnAndPlayerManager {
@@ -13,18 +14,20 @@ public class TurnAndPlayerManager {
         this.players = new ArrayList<>();
     }
 
-    public Player playerInTurn() {
-        if (playerInTurn==null && isAllPlayerConnected())
-        {
-            for (Player p: players)
-            {
-                if (playerInTurn==null)
-                playerInTurn=p;
-                else if (playerInTurn.getAge()<p.getAge()) {
-                    playerInTurn=p;
-                }
-
+    public void selectStartingPlayer() {
+        if (players.isEmpty()) return;
+        Player oldest = players.get(0);
+        for (Player p : players) {
+            if (p.getAge() > oldest.getAge()) {
+                oldest = p;
             }
+        }
+        this.playerInTurn = oldest;
+    }
+
+    public Player playerInTurn() {
+        if (playerInTurn == null && isAllPlayerConnected()) {
+            selectStartingPlayer();
         }
         return playerInTurn;
     }
@@ -34,7 +37,6 @@ public class TurnAndPlayerManager {
             return false;
         }
         players.add(player);
-        if (playerInTurn == null) playerInTurn = player;
         return true;
     }
 
@@ -43,7 +45,7 @@ public class TurnAndPlayerManager {
     }
 
     public List<Player> getPlayers() {
-        return new ArrayList<>(players);
+        return Collections.unmodifiableList(players);
     }
 
     public boolean isCurrentPlayer(Player candidate) {
@@ -51,7 +53,7 @@ public class TurnAndPlayerManager {
     }
 
     public void advanceTurn() {
-        if (players.isEmpty()) return;
+        if (players.isEmpty() || playerInTurn == null) return;
         int current = players.indexOf(playerInTurn);
         playerInTurn = players.get((current + 1) % players.size());
     }

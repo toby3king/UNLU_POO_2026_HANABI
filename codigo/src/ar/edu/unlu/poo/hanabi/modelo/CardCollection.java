@@ -1,4 +1,4 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,28 +17,37 @@ public abstract class CardCollection {
         this.cards = new ArrayList<>(Objects.requireNonNull(cardList, "cardList"));
     }
 
-    protected boolean takeCard(Card card){return cards.remove(card);}
+    protected boolean takeCard(Card card) {
+        for (int i = 0; i < cards.size(); i++) {
+            if (cards.get(i) == card) {
+                cards.remove(i);
+                return true;
+            }
+        }
+        return cards.remove(card);
+    }
+
     protected Card takeCard(int index) {
         return cards.remove(index);
     }
+
     protected Card takeCard() {
-        return cards.remove(size()-1);
+        if (isEmpty()) return null;
+        return cards.remove(size() - 1);
     }
 
     protected List<Card> getCards() {
-        return cards;
+        return Collections.unmodifiableList(cards);
     }
 
     protected void shuffle() {
         Collections.shuffle(cards);
     }
 
-    /** Devuelve una carta sin retirarla de la colección. */
     public Card viewCard(int index) {
         return cards.get(index);
     }
 
-    /** Inserta una carta si la colección admite más cartas. */
     public boolean putCard(Card card) {
         if (card == null || isFull()) return false;
         cards.add(card);

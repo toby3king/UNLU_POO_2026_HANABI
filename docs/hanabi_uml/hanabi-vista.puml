@@ -1,0 +1,92 @@
+@startuml hanabi-vista
+title Hanabi - Diagrama de clases de la VISTA
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam defaultFontSize 12
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    ArrowColor #444444
+}
+hide empty members
+
+interface IView <<interface>> {
+    + start()
+    + showActionOutcome(message: String)
+    + showGameOver()
+}
+
+class ConsoleView #FFF4CC {
+    - controller: Controller
+    - scanner: Scanner
+    - {static} IS_WINDOWS: boolean
+    - {static} BLANK_LINES_FALLBACK: int = 60
+    __ ciclo del juego __
+    + start()
+    + showActionOutcome(message)
+    + showGameOver()
+    - showTurnHandoffScreen()
+    - handleTurnAction()
+    __ acciones del turno __
+    - handlePlayCard(): boolean
+    - handleDiscardCard(): boolean
+    - handleGiveClue(): boolean
+    - handleReorderHand()
+    - showDiscardPile()
+    __ dibujado __
+    - renderBoard()
+    - formatOwnCard(card): String
+    - formatKnownStatus(card): String
+    __ entrada / pantalla __
+    - readInt(prompt, min, max): int
+    - waitForEnter(prompt)
+    + {static} clearScreen()
+}
+
+class Controller #E6F2FF {
+    ..(ver diagrama del controlador)..
+}
+
+interface IPlayer <<interface>>
+interface ICard <<interface>>
+enum Color
+
+class Main {
+    + {static} main(args: String[])
+}
+
+ConsoleView .up.|> IView
+ConsoleView --> "1" Controller : delega acciones\ny consulta estado
+ConsoleView ..> IPlayer : muestra
+ConsoleView ..> ICard : muestra
+ConsoleView ..> Color : muestra
+Main ..> ConsoleView : crea
+Main ..> Controller : crea
+
+note right of ConsoleView
+  Flujo de un turno (start):
+  1. showTurnHandoffScreen()
+     (pantalla limpia para pasar la terminal)
+  2. renderBoard()
+  3. handleTurnAction()
+     -> el controlador ejecuta la accion
+     -> el modelo notifica
+     -> Controller llama a showActionOutcome()
+end note
+
+note bottom of ConsoleView
+  clearScreen():
+  - terminal real: cls (Windows) / ANSI (Linux, macOS)
+  - consola de IDE o salida redirigida:
+    lineas en blanco (no interpretan ANSI)
+end note
+
+note bottom of IView
+  La vista solo conoce IPlayer e ICard
+  (interfaces de solo lectura del modelo).
+end note
+
+@enduml

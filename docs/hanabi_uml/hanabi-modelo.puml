@@ -1,0 +1,256 @@
+@startuml hanabi-modelo
+title Hanabi - Diagrama de clases del MODELO
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam defaultFontSize 12
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    ArrowColor #444444
+}
+skinparam package {
+    BorderColor #999999
+    FontStyle bold
+}
+hide empty members
+
+' ============================================================
+' OBSERVER (paquete common)
+' ============================================================
+package "common (Observer)" #F4F4F4 {
+    interface IObservable <<interface>> {
+        + addObserver(observer: IObserver)
+        + notify(event: Event)
+    }
+    interface IObserver <<interface>> {
+        + update(event: Event)
+    }
+}
+
+' ============================================================
+' FACHADA DEL MODELO
+' ============================================================
+class Table #FFF4CC {
+    - init: boolean
+    - lastRound: boolean
+    - finalTurnsRemaining: int
+    - endReason: EndGame
+    - lastResolvedCard: Card
+    - lastClueSummary: String
+    __ acciones del jugador __
+    + playCard(player, cardIndex): boolean
+    + discardCard(player, cardIndex): boolean
+    + giveColorClue(giver, receiver, color): boolean
+    + giveLevelClue(giver, receiver, level): boolean
+    + reorderHand(player, from, to): boolean
+    + addPlayer(name, age): IPlayer
+    __ consultas __
+    + getCurrentPlayer(): IPlayer
+    + getPlayers(): List<IPlayer>
+    + getPlayerCards(player): List<ICard>
+    + getDiscardedCards(): List<ICard>
+    + getCastleLevel(color): int
+    + getRemainingClues(): int
+    + getMisstakes(): int
+    + getDeckSize(): int
+    + getScore(): int
+    + getRating(): String
+    + isLastRound(): boolean
+    + isGameOver(): boolean
+    + getEndReason(): EndGame
+    __ internos __
+    - canAct(player): boolean
+    - drawReplacementCard(player)
+    - updateEndStateAfterTurn()
+}
+
+' ============================================================
+' GESTORES
+' ============================================================
+class TurnAndPlayerManager #E6F2FF {
+    - maxPlayers: int
+    - playerInTurn: Player
+    + addPlayer(player): boolean
+    + selectStartingPlayer()
+    + playerInTurn(): Player
+    + advanceTurn()
+    + isAllPlayerConnected(): boolean
+    + getPlayers(): List<Player>
+}
+
+class MisstakeAndClueManager #E6F2FF {
+    + {static} MAX_MISTAKES = 3
+    + {static} MAX_CLUES = 8
+    - issues: int
+    - availableClues: int
+    + addMisstake(): boolean
+    + hasExceededMistakes(): boolean
+    + addClue(): boolean
+    + useClue()
+    + isAvailableClue(): boolean
+    + isAllUnusedClue(): boolean
+}
+
+class GameSetUp {
+    + createStandardDeck(): Deck
+    + createTable(numPlayers): Table
+}
+
+' ============================================================
+' JUGADOR Y CARTA
+' ============================================================
+interface IPlayer <<interface>> {
+    + getId(): int
+    + getName(): String
+    + getAge(): int
+}
+
+class Player {
+    - {static} NEXT_ID: AtomicInteger
+    - playerId: int
+    - name: String
+    - age: int
+    + giveCard(card): boolean
+    + removeCardAt(index): Card
+    + moveCard(from, to): boolean
+    + getHand(): List<Card>
+}
+
+interface ICard <<interface>> {
+    + getFwColor(): Color
+    + getFwLevel(): Integer
+    + isColorKnown(): boolean
+    + isLevelKnown(): boolean
+    + getKnownNotColors(): Set<Color>
+    + getKnownNotLevels(): Set<Integer>
+}
+
+class Card {
+    - fireworkLevel: Integer
+    - fireworkColor: Color
+    - colorKnown: boolean
+    - levelKnown: boolean
+    - knownNotColors: Set<Color>
+    - knownNotLevels: Set<Integer>
+    + revealColor()
+    + eliminateColor(color)
+    + revealLevel()
+    + eliminateLevel(level)
+}
+
+' ============================================================
+' COLECCIONES DE CARTAS (herencia)
+' ============================================================
+abstract class CardCollection #EAF7EA {
+    # cards: List<Card>
+    # shuffle()
+    # takeCard(index): Card
+    + viewCard(index): Card
+    + putCard(card): boolean
+    + isEmpty(): boolean
+    + size(): int
+    {abstract} + isFull(): boolean
+}
+
+class Deck #EAF7EA {
+    - deckLength: int
+    + dealCard(): Card
+    + dealInitialCards(players, cardsPerPlayer)
+}
+
+class DiscardStack #EAF7EA {
+    + discard(card)
+    + showTopCard(): Card
+    + getDiscardedCards(): List<Card>
+}
+
+class PlayerHand #EAF7EA {
+    - maxCards: int
+    + takeCardAt(index): Card
+    + moveCard(from, to): boolean
+    + getHand(): List<Card>
+}
+
+class FwCastleCardStack #EAF7EA {
+    - fwColor: Color
+    + getCurrentLevel(): int
+    + isPlayable(card): boolean
+    + playCard(card): boolean
+}
+
+' ============================================================
+' ENUMERACIONES
+' ============================================================
+package "Enumeraciones" #F4F4F4 {
+    enum Color {
+        RED
+        GREEN
+        BLUE
+        WHITE
+        YELLOW
+        --
+        + getLabel(): String
+    }
+
+    enum EndGame {
+        CASTLE_COMPLETE
+        DECK_EMPTY
+        EXCEEDED_MISTAKE_LIMIT
+        --
+        + getDescription(): String
+    }
+
+    enum Event {
+        INIT
+        PLAYER_PLAY
+        MISTAKE
+        CLUE_GIVEN
+        CARD_DISCARDED
+        HAND_REORDERED
+        GAME_OVER
+    }
+}
+
+' ============================================================
+' RELACIONES
+' ============================================================
+
+' --- Observer ---
+Table .up.|> IObservable
+Table o-up- "0..*" IObserver : observers
+
+' --- Table compone sus colaboradores ---
+Table *-down- "1" Deck
+Table *-down- "1" DiscardStack
+Table *-down- "5" FwCastleCardStack : castillos
+Table *-down- "1" TurnAndPlayerManager
+Table *-down- "1" MisstakeAndClueManager
+
+' --- Herencia de colecciones ---
+Deck -up-|> CardCollection
+DiscardStack -up-|> CardCollection
+PlayerHand -up-|> CardCollection
+FwCastleCardStack -up-|> CardCollection
+CardCollection o-- "0..*" Card
+
+' --- Jugadores ---
+TurnAndPlayerManager o-- "2..5" Player
+Player *-- "1" PlayerHand
+Player .up.|> IPlayer
+Card .up.|> ICard
+
+' --- Enumeraciones ---
+Card --> Color
+FwCastleCardStack --> Color
+Table ..> EndGame
+Table ..> Event : notifica
+
+
+
+
+
+@enduml

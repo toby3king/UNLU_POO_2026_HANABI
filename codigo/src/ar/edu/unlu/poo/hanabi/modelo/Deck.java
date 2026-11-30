@@ -1,30 +1,33 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
 import java.util.List;
 
 public class Deck extends CardCollection {
+    private final int deckLength;
 
-    private int deckLenght;
-    public Deck(List<Card> cards,int lenght) {
+    public Deck(List<Card> cards, int length) {
         super(cards);
-        this.deckLenght=lenght;
+        this.deckLength = length;
         shuffle();
     }
 
     @Override
     public boolean isFull() {
-        return this.size() == deckLenght;
+        return this.size() >= deckLength;
     }
 
-    /** Extrae la carta superior del mazo, o null si está vacío. */
     public Card dealCard() {
         if (isEmpty()) return null;
         return takeCard(cards.size() - 1);
     }
-    public void dealInitialCards(List<Player> players){
-        for (int i=1; i<=5; i++) {
+
+    public void dealInitialCards(List<Player> players, int cardsPerPlayer) {
+        for (int i = 0; i < cardsPerPlayer; i++) {
             for (Player player : players) {
-                player.giveCard(this.takeCard());
+                Card dealt = dealCard();
+                if (dealt != null) {
+                    player.giveCard(dealt);
+                }
             }
         }
     }

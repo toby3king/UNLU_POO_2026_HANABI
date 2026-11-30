@@ -1,6 +1,20 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
-/** Colores de los fuegos artificiales. */
+
 public enum Color {
-    RED, GREEN, BLUE, WHITE, YELLOW
+    RED("Rojo"),
+    GREEN("Verde"),
+    BLUE("Azul"),
+    WHITE("Blanco"),
+    YELLOW("Amarillo");
+
+    private final String label;
+
+    Color(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }

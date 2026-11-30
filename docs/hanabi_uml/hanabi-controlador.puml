@@ -1,0 +1,111 @@
+@startuml hanabi-controlador
+title Hanabi - Diagrama de clases del CONTROLADOR
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam defaultFontSize 12
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    ArrowColor #444444
+}
+hide empty members
+
+interface IObserver <<interface>> {
+    + update(event: Event)
+}
+
+interface IView <<interface>> {
+    + start()
+    + showActionOutcome(message: String)
+    + showGameOver()
+}
+
+class Controller #FFF4CC {
+    - model: Table
+    - view: IView
+    __ configuracion __
+    + Controller(model: Table)
+    + setView(view: IView)
+    + registerPlayer(name, age): boolean
+    __ acciones (delegan en el modelo) __
+    + playCard(cardIndex): boolean
+    + discardCard(cardIndex): boolean
+    + giveColorClue(target, color): boolean
+    + giveLevelClue(target, level): boolean
+    + reorderHand(from, to): boolean
+    __ consultas (para la vista) __
+    + getCurrentPlayer(): IPlayer
+    + getPlayers(): List<IPlayer>
+    + getPlayerHand(player): List<ICard>
+    + getDiscardedCards(): List<ICard>
+    + getCastleLevel(color): int
+    + getRemainingClues(): int
+    + getMistakes(): int
+    + getDeckSize(): int
+    + getScore(): int
+    + getRating(): String
+    + isLastRound(): boolean
+    + isGameOver(): boolean
+    + getEndReason(): EndGame
+    __ observer __
+    + update(event: Event)
+}
+
+class Table #E6F2FF {
+    ..(ver diagrama del modelo)..
+}
+
+class ConsoleView
+
+enum Event {
+    INIT
+    PLAYER_PLAY
+    MISTAKE
+    CLUE_GIVEN
+    CARD_DISCARDED
+    HAND_REORDERED
+    GAME_OVER
+}
+
+interface IPlayer <<interface>>
+interface ICard <<interface>>
+enum Color
+enum EndGame
+
+Controller .up.|> IObserver
+Controller --> "1" Table : opera y consulta
+Controller --> "1" IView : actualiza
+ConsoleView .up.|> IView
+ConsoleView --> Controller : acciones y consultas
+Table "1" o-- "0..*" IObserver : notifica Event
+
+Controller ..> Event
+Controller ..> IPlayer
+Controller ..> ICard
+Controller ..> Color
+Controller ..> EndGame
+
+note right of Controller
+  update(event) traduce cada Event
+  en una llamada a la vista:
+
+  INIT            -> showActionOutcome("comienza X")
+  PLAYER_PLAY     -> showActionOutcome("jugaste ...")
+  MISTAKE         -> showActionOutcome("TORMENTA ...")
+  CLUE_GIVEN      -> showActionOutcome(resumen pista)
+  CARD_DISCARDED  -> showActionOutcome("descartaste ...")
+  HAND_REORDERED  -> showActionOutcome("mano reordenada")
+  GAME_OVER       -> showGameOver()
+end note
+
+note bottom of Controller
+  El controlador cumple dos roles:
+  1) recibe acciones de la vista y las manda al modelo
+  2) como Observer, recibe eventos del modelo
+     y le avisa a la vista
+end note
+
+@enduml

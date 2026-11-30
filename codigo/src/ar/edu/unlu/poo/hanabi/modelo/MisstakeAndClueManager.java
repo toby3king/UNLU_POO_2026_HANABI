@@ -1,22 +1,29 @@
-package hanabi.model;
+package ar.edu.unlu.poo.hanabi.modelo;
 
-/** Administra errores y pistas disponibles. */
+/** Administra errores (rayos) y fichas de pista disponibles. */
 public class MisstakeAndClueManager {
+    public static final int MAX_MISTAKES = 3;
+    public static final int MAX_CLUES = 8;
+
     private int issues;
     private int availableClues;
 
     public MisstakeAndClueManager() {
         this.issues = 0;
-        this.availableClues = 8;
+        this.availableClues = MAX_CLUES;
     }
 
     public boolean addMisstake() {
         issues++;
-        return issues <= 3;
+        return issues < MAX_MISTAKES;
+    }
+
+    public boolean hasExceededMistakes() {
+        return issues >= MAX_MISTAKES;
     }
 
     public boolean addClue() {
-        if (availableClues >= 8) return false;
+        if (availableClues >= MAX_CLUES) return false;
         availableClues++;
         return true;
     }
@@ -30,7 +37,7 @@ public class MisstakeAndClueManager {
     }
 
     public boolean isAllUnusedClue() {
-        return availableClues >= 8;
+        return availableClues >= MAX_CLUES;
     }
 
     public int getIssues() {
