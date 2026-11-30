@@ -4,7 +4,6 @@ import ar.edu.unlu.poo.hanabi.common.IObserver;
 import ar.edu.unlu.poo.hanabi.modelo.Color;
 import ar.edu.unlu.poo.hanabi.modelo.EndGame;
 import ar.edu.unlu.poo.hanabi.modelo.Event;
-import ar.edu.unlu.poo.hanabi.modelo.GameSetUp;
 import ar.edu.unlu.poo.hanabi.modelo.ICard;
 import ar.edu.unlu.poo.hanabi.modelo.IPlayer;
 import ar.edu.unlu.poo.hanabi.modelo.Table;
@@ -13,29 +12,25 @@ import ar.edu.unlu.poo.hanabi.vista.IView;
 import java.util.List;
 
 public class Controller implements IObserver {
-    private Table model;
+    private final Table model;
     private IView view;
 
     /**
-     * Crea el controlador sin partida todavía: la cantidad de jugadores la decide la vista,
-     * así que el modelo se crea recién cuando la vista llama a {@link #createGame(int)}.
-     */
-    public Controller() {
-    }
-
-    /**
-     * Crea la partida (mesa con el mazo estándar) para la cantidad de jugadores indicada y
-     * se suscribe a sus eventos.
+     * Crea el controlador sobre un modelo ya armado. El controlador no crea objetos del modelo:
+     * la creación y el ensamblado se hacen en {@code Main}.
      *
-     * @param numPlayers cantidad de jugadores (de 2 a 5)
+     * @param model mesa de juego con la que va a operar
      */
-    public void createGame(int numPlayers) {
-        this.model = new GameSetUp().createTable(numPlayers);
-        this.model.addObserver(this);
+    public Controller(Table model) {
+        this.model = model;
     }
 
     public void setView(IView view) {
         this.view = view;
+    }
+
+    public int getMaxPlayers() {
+        return model.getMaxPlayers();
     }
 
     public boolean registerPlayer(String name, int age) {

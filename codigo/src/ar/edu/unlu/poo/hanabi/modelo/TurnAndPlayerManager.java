@@ -83,6 +83,15 @@ public class TurnAndPlayerManager {
     }
 
     /**
+     * Devuelve la cantidad de jugadores con la que se completa la mesa.
+     *
+     * @return cantidad de jugadores de la partida (entre 2 y 5)
+     */
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
+
+    /**
      * Devuelve los jugadores en orden de turno.
      *
      * @return lista no modificable de jugadores
