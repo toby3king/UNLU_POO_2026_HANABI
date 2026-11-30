@@ -548,15 +548,6 @@ public class Table implements IObservable {
     }
 
     /**
-     * Devuelve la cantidad de jugadores con la que se juega esta partida.
-     *
-     * @return cantidad de jugadores (de 2 a 5)
-     */
-    public int getMaxPlayers() {
-        return players.getMaxPlayers();
-    }
-
-    /**
      * Indica si la partida ya comenzó.
      *
      * @return {@code true} si todos los jugadores están registrados y se repartieron las cartas

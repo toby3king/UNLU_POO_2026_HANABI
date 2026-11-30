@@ -15,13 +15,15 @@ public class ConsoleView implements IView {
     private final Controller controller;
     private final Scanner scanner;
 
-    public ConsoleView(Controller controller, Scanner scanner) {
+    public ConsoleView(Controller controller) {
         this.controller = controller;
-        this.scanner = scanner;
+        this.scanner = new Scanner(System.in);
     }
 
     @Override
     public void start() {
+        clearScreen();
+        System.out.println("=== BIENVENIDO A HANABI (POO - UNLu) ===");
         setupGame();
         while (!controller.isGameOver()) {
             showTurnHandoffScreen();
@@ -30,10 +32,10 @@ public class ConsoleView implements IView {
         }
     }
 
-    /** Registra a cada jugador (nombre y edad) hasta completar la cantidad de jugadores de la partida. */
+    /** Pide la cantidad de jugadores, crea la partida y registra a cada jugador (nombre y edad). */
     private void setupGame() {
-        int numPlayers = controller.getMaxPlayers();
-        System.out.println("Partida de " + numPlayers + " jugadores.");
+        int numPlayers = readInt("Cantidad de jugadores (2 a 5): ", 2, 5);
+        controller.createGame(numPlayers);
 
         for (int i = 1; i <= numPlayers; i++) {
             System.out.print("Nombre del jugador " + i + ": ");
