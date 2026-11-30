@@ -27,7 +27,8 @@ class Controller #FFF4CC {
     - model: Table
     - view: IView
     __ configuracion __
-    + Controller(model: Table)
+    + Controller()
+    + createGame(numPlayers: int)
     + setView(view: IView)
     + registerPlayer(name, age): boolean
     __ acciones (delegan en el modelo) __
@@ -60,6 +61,8 @@ class Table #E6F2FF {
 
 class ConsoleView
 
+class GameSetUp
+
 enum Event {
     INIT
     PLAYER_PLAY
@@ -78,6 +81,7 @@ enum EndGame
 Controller .up.|> IObserver
 Controller --> "1" Table : opera y consulta
 Controller --> "1" IView : actualiza
+Controller ..> GameSetUp : crea la partida
 ConsoleView .up.|> IView
 ConsoleView --> Controller : acciones y consultas
 Table "1" o-- "0..*" IObserver : notifica Event

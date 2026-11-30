@@ -1,0 +1,9 @@
+# Salida de compilacion
+out/
+codigo/out/
+*.jar
+sources.txt
+
+# IntelliJ (archivos personales)
+.idea/workspace.xml
+.idea/shelf/

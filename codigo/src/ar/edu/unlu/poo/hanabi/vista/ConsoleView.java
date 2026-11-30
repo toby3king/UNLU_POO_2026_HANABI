@@ -22,10 +22,27 @@ public class ConsoleView implements IView {
 
     @Override
     public void start() {
+        clearScreen();
+        System.out.println("=== BIENVENIDO A HANABI (POO - UNLu) ===");
+        setupGame();
         while (!controller.isGameOver()) {
             showTurnHandoffScreen();
             renderBoard();
             handleTurnAction();
+        }
+    }
+
+    /** Pide la cantidad de jugadores, crea la partida y registra a cada jugador (nombre y edad). */
+    private void setupGame() {
+        int numPlayers = readInt("Cantidad de jugadores (2 a 5): ", 2, 5);
+        controller.createGame(numPlayers);
+
+        for (int i = 1; i <= numPlayers; i++) {
+            System.out.print("Nombre del jugador " + i + ": ");
+            String name = scanner.nextLine().trim();
+            if (name.isEmpty()) name = "Jugador " + i;
+            int age = readInt("Edad de " + name + ": ", 1, 120);
+            controller.registerPlayer(name, age);
         }
     }
 
@@ -287,7 +304,7 @@ public class ConsoleView implements IView {
      *       líneas en blanco.</li>
      * </ul>
      */
-    public static void clearScreen() {
+    private static void clearScreen() {
         if (System.console() != null) {
             try {
                 if (IS_WINDOWS) {

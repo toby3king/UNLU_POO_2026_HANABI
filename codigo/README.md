@@ -1,4 +1,4 @@
-
+# Hanabi - Consola (MVC + Observer) - POO UNLu
 
 ## Compilar, generar `hanabi.jar` y ejecutar
 

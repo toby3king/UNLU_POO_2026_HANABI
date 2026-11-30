@@ -110,7 +110,7 @@ interface IPlayer <<interface>> {
 }
 
 class Player {
-    - {static} NEXT_ID: AtomicInteger
+    - {static} ID: int
     - playerId: int
     - name: String
     - age: int

@@ -28,6 +28,7 @@ class ConsoleView #FFF4CC {
     + start()
     + showActionOutcome(message)
     + showGameOver()
+    - setupGame()
     - showTurnHandoffScreen()
     - handleTurnAction()
     __ acciones del turno __
@@ -43,7 +44,7 @@ class ConsoleView #FFF4CC {
     __ entrada / pantalla __
     - readInt(prompt, min, max): int
     - waitForEnter(prompt)
-    + {static} clearScreen()
+    - {static} clearScreen()
 }
 
 class Controller #E6F2FF {
@@ -67,7 +68,11 @@ Main ..> ConsoleView : crea
 Main ..> Controller : crea
 
 note right of ConsoleView
-  Flujo de un turno (start):
+  start():
+  0. setupGame(): pide cantidad de jugadores,
+     nombres y edades (unico lugar que lee consola)
+
+  Flujo de un turno:
   1. showTurnHandoffScreen()
      (pantalla limpia para pasar la terminal)
   2. renderBoard()
